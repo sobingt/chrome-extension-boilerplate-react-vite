@@ -1,6 +1,6 @@
 {
   "name": "@extension/sidepanel",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "chrome extension - side panel",
   "type": "module",
   "private": true,
@@ -26,14 +26,8 @@
     "@extension/ui": "workspace:*"
   },
   "devDependencies": {
-    "@extension/tailwindcss-config": "workspace:*",
     "@extension/tsconfig": "workspace:*",
-    "@extension/vite-config": "workspace:*"
-  },
-  "postcss": {
-    "plugins": {
-      "tailwindcss": {},
-      "autoprefixer": {}
-    }
+    "@extension/vite-config": "workspace:*",
+    "@tailwindcss/vite": "^4.3.3"
   }
 }

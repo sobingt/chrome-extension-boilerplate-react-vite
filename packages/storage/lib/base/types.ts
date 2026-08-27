@@ -38,9 +38,10 @@ export type StorageConfigType<D = string> = {
      */
     serialize: (value: D) => string;
     /**
-     * convert string value from storage to non-native values
+     * convert stored value back to its non-native form.
+     * Receives `unknown` because chrome.storage hands back whatever was written.
      */
-    deserialize: (text: string) => D;
+    deserialize: (text: unknown) => D;
   };
 };
 

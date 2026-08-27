@@ -23,7 +23,8 @@ const translate = (key: keyof LocalesJSONType, substitutions?: string | string[]
   if (!substitutions) {
     return message;
   } else if (Array.isArray(substitutions)) {
-    return substitutions.reduce((acc, cur, idx) => acc.replace(`$${idx++}`, cur), message);
+    // Chrome placeholders are 1-indexed ($1, $2), matching chrome.i18n.getMessage in prod.
+    return substitutions.reduce((acc, cur, idx) => acc.replace(`$${idx + 1}`, cur), message);
   }
 
   return message.replace(/\$(\d+)/, substitutions);

@@ -4,7 +4,6 @@
   "compilerOptions": {
     "allowJs": true,
     "noEmit": true,
-    "downlevelIteration": true,
     "isolatedModules": true,
     "strict": true,
     "noImplicitAny": true,
@@ -21,5 +20,6 @@
     "target": "ESNext",
     "lib": ["DOM", "ESNext"],
     "types": ["node", "chrome"]
-  }
+  },
+  "files": ["./assets.d.ts"]
 }

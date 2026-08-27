@@ -1,16 +1,21 @@
 # UI Package
 
-This package provides components that make up the UI.
+Shared components and the global stylesheet that every page builds on.
+
+> [!NOTE]
+> This package uses **Tailwind v4**. There is no `tailwind.config.ts` — sources are
+> declared in CSS with `@source`, and the theme lives in `@theme` blocks. If you are
+> following a guide written for v3, translate it before applying it here.
 
 ## Installation
 
-First, move to the page you want to use.
+Move to the page you want to use it in:
 
 ```shell
 cd pages/options
 ```
 
-Add the following to the dependencies in `package.json`.
+Add the dependency to its `package.json`:
 
 ```json
 {
@@ -20,39 +25,36 @@ Add the following to the dependencies in `package.json`.
 }
 ```
 
-Then, run:
+Then run `pnpm install`.
 
-```shell
-pnpm install
-```
-
-Add the following to the `tailwind.config.ts` file.
-
-```ts
-import baseConfig from '@extension/tailwindcss-config';
-import { withUI } from '@extension/ui';
-
-export default withUI({
-  ...baseConfig,
-  content: ['./index.html', './src/**/*.tsx'],
-});
-```
-
-Add the following to the first line of `index.css` file.
+Import the global stylesheet on the first line of the page's `index.css`:
 
 ```css
 @import '@extension/ui/global.css';
 ```
 
-## Add Custom Component
+That is the whole setup. `global.css` pulls in Tailwind and registers this package's
+components as a source, so its utilities are generated for you. The
+[`@tailwindcss/vite`](https://tailwindcss.com/docs/installation/using-vite) plugin is
+already wired into `withPageConfig`, so no per-page plugin or PostCSS config is needed.
 
-Add the following to the `lib/components/index.ts` file.
+### Scanning your own files
 
-```tsx
-export * from './CustomComponent.js';
+Tailwind v4 generates utilities only for classes it finds in scanned files. Vite's
+Tailwind plugin scans the importing project automatically, so a page's own `src/`
+normally needs nothing. Add an `@source` line when you use classes somewhere outside
+that:
+
+```css
+@import '@extension/ui/global.css';
+@source '../../some-other-directory/**/*.tsx';
 ```
 
-Add the following to the `lib/components/CustomComponent.tsx` file.
+Paths are relative to the CSS file that declares them.
+
+## Add a custom component
+
+Create `lib/components/CustomComponent.tsx`:
 
 ```tsx
 import { cn } from '@/lib/utils.js';
@@ -60,9 +62,15 @@ import type { ComponentPropsWithoutRef } from 'react';
 
 type CustomComponentProps = ComponentPropsWithoutRef<'section'>;
 
-export const CustomComponent = ({ children, ...props }: CustomComponentProps) => {
-  return <section {...props}>{children}</section>;
-}
+export const CustomComponent = ({ children, ...props }: CustomComponentProps) => (
+  <section {...props}>{children}</section>
+);
+```
+
+Export it from `lib/components/index.ts`:
+
+```tsx
+export * from './CustomComponent.js';
 ```
 
 ## Usage
@@ -70,267 +78,150 @@ export const CustomComponent = ({ children, ...props }: CustomComponentProps) =>
 ```tsx
 import { CustomComponent, ErrorDisplay, LoadingSpinner } from '@extension/ui';
 
-const Page = () => {
-  return <CustomComponent>Hi, I'm a custom component.</CustomComponent>;
-}
+const Page = () => <CustomComponent>Hi, I'm a custom component.</CustomComponent>;
 
 export default withErrorBoundary(withSuspense(Page, <LoadingSpinner />), ErrorDisplay);
-
 ```
 
 > [!TIP]
-> You are able to set other size of the loading spinner by passing the `size` prop to the `<LoadingSpinner />`.
+> `<LoadingSpinner />` takes a `size` prop.
 
-## Modifying the tailwind config of the UI library
+## Changing global styles
 
-Modify the `tailwind.config.ts` file to make global style changes to the package.
-
-## Modifying the css variable of the UI library
-
-Modify the css variable in the `ui/lib/global.css` code to change the css variable of all pages(with UI).
-
-## Guide for Adding shadcn to the UI Package
-
-You can refer to the this [manual guide](https://ui.shadcn.com/docs/installation/manual)
-
-1. Create components.json in packages/ui
-
-    Create a file named `components.json` in the `packages/ui` directory with the following content:
-    
-    ```json
-    {
-      "$schema": "https://ui.shadcn.com/schema.json",
-      "style": "new-york",
-      "rsc": false,
-      "tsx": true,
-      "tailwind": {
-        "config": "tailwind.config.ts",
-        "css": "lib/global.css",
-        "baseColor": "zinc",
-        "cssVariables": true,
-        "prefix": ""
-      },
-      "aliases": {
-        "components": "@/lib/components",
-        "utils": "@/lib/utils",
-        "ui": "@/lib/components/ui",
-        "lib": "@/lib",
-        "hooks": "@/lib/hooks"
-      },
-      "iconLibrary": "lucide"
-    }
-    ```
-
-2. Install dependencies
-    
-    Run the following command from the root of your project:
-    
-    ```shell
-    pnpm add tailwindcss-animate class-variance-authority tailwind-merge lucide-react -F ui
-    ```
-
-3. Edit `with-ui.ts` in `lib` folder
-
-    This configuration file is from the manual guide. You can refer to the manual guide to modify the configuration file. ([
-    `Configure tailwind.config.js`](https://ui.shadcn.com/docs/installation/manual))
-    
-    ```ts
-    import deepmerge from 'deepmerge';
-    import { fontFamily } from 'tailwindcss/defaultTheme';
-    import tailwindAnimate from 'tailwindcss-animate';
-    import type { Config } from 'tailwindcss';
-    
-    export function withUI(tailwindConfig: Config): Config {
-      return deepmerge(
-        shadcnConfig,
-        deepmerge(tailwindConfig, {
-          content: ['./node_modules/@extension/ui/lib/**/*.{tsx,ts,js,jsx}'],
-        }),
-      );
-    }
-    
-    const shadcnConfig = {
-      darkMode: ['class'],
-      theme: {
-        container: {
-          center: true,
-          padding: '2rem',
-          screens: {
-            '2xl': '1400px',
-          },
-        },
-        extend: {
-          colors: {
-            border: 'hsl(var(--border))',
-            input: 'hsl(var(--input))',
-            ring: 'hsl(var(--ring))',
-            background: 'hsl(var(--background))',
-            foreground: 'hsl(var(--foreground))',
-            primary: {
-              DEFAULT: 'hsl(var(--primary))',
-              foreground: 'hsl(var(--primary-foreground))',
-            },
-            secondary: {
-              DEFAULT: 'hsl(var(--secondary))',
-              foreground: 'hsl(var(--secondary-foreground))',
-            },
-            destructive: {
-              DEFAULT: 'hsl(var(--destructive))',
-              foreground: 'hsl(var(--destructive-foreground))',
-            },
-            muted: {
-              DEFAULT: 'hsl(var(--muted))',
-              foreground: 'hsl(var(--muted-foreground))',
-            },
-            accent: {
-              DEFAULT: 'hsl(var(--accent))',
-              foreground: 'hsl(var(--accent-foreground))',
-            },
-            popover: {
-              DEFAULT: 'hsl(var(--popover))',
-              foreground: 'hsl(var(--popover-foreground))',
-            },
-            card: {
-              DEFAULT: 'hsl(var(--card))',
-              foreground: 'hsl(var(--card-foreground))',
-            },
-          },
-          borderRadius: {
-            lg: `var(--radius)`,
-            md: `calc(var(--radius) - 2px)`,
-            sm: 'calc(var(--radius) - 4px)',
-          },
-          fontFamily: {
-            sans: ['var(--font-sans)', ...fontFamily.sans],
-          },
-          keyframes: {
-            'accordion-down': {
-              from: { height: '0' },
-              to: { height: 'var(--radix-accordion-content-height)' },
-            },
-            'accordion-up': {
-              from: { height: 'var(--radix-accordion-content-height)' },
-              to: { height: '0' },
-            },
-          },
-          animation: {
-            'accordion-down': 'accordion-down 0.2s ease-out',
-            'accordion-up': 'accordion-up 0.2s ease-out',
-          },
-        },
-      },
-      plugins: [tailwindAnimate],
-    };
-    ```
-
-4. Edit `global.css` in `lib` folder
-
-    This configuration also comes from the manual guide. You can refer to the manual guide to modify the configuration
-    file. ([`Configure styles`](https://ui.shadcn.com/docs/installation/manual))
-    
-    ```css
-    @tailwind base;
-    @tailwind components;
-    @tailwind utilities;
-    
-    @layer base {
-      :host, :root {
-        --background: 0 0% 100%;
-        --foreground: 222.2 47.4% 11.2%;
-        --muted: 210 40% 96.1%;
-        --muted-foreground: 215.4 16.3% 46.9%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 222.2 47.4% 11.2%;
-        --border: 214.3 31.8% 91.4%;
-        --input: 214.3 31.8% 91.4%;
-        --card: 0 0% 100%;
-        --card-foreground: 222.2 47.4% 11.2%;
-        --primary: 222.2 47.4% 11.2%;
-        --primary-foreground: 210 40% 98%;
-        --secondary: 210 40% 96.1%;
-        --secondary-foreground: 222.2 47.4% 11.2%;
-        --accent: 210 40% 96.1%;
-        --accent-foreground: 222.2 47.4% 11.2%;
-        --destructive: 0 100% 50%;
-        --destructive-foreground: 210 40% 98%;
-        --ring: 215 20.2% 65.1%;
-        --radius: 0.5rem;
-      }
-    
-      .dark {
-        --background: 224 71% 4%;
-        --foreground: 213 31% 91%;
-        --muted: 223 47% 11%;
-        --muted-foreground: 215.4 16.3% 56.9%;
-        --accent: 216 34% 17%;
-        --accent-foreground: 210 40% 98%;
-        --popover: 224 71% 4%;
-        --popover-foreground: 215 20.2% 65.1%;
-        --border: 216 34% 17%;
-        --input: 216 34% 17%;
-        --card: 224 71% 4%;
-        --card-foreground: 213 31% 91%;
-        --primary: 210 40% 98%;
-        --primary-foreground: 222.2 47.4% 1.2%;
-        --secondary: 222.2 47.4% 11.2%;
-        --secondary-foreground: 210 40% 98%;
-        --destructive: 0 63% 31%;
-        --destructive-foreground: 210 40% 98%;
-        --ring: 216 34% 17%;
-      }
-    }
-    
-    @layer base {
-      * {
-        @apply border-border;
-      }
-    
-      body {
-        @apply font-sans antialiased bg-background text-foreground;
-      }
-    }
-    ```
-
-
-5. Add shadcn components
-
-    Finally, run this command from the root of your project to add the button component:
-    
-    ```shell
-    pnpm dlx shadcn@latest add button -c ./packages/ui
-    ```
-    
-    This will add the shadcn button component to your UI package.
-    
-    Remember to adjust any paths or package names if your project structure differs from the assumed layout in this guide.
-    
-6. Export components
-
-Edit the `index.ts` file in the `packages/ui` directory to export the shadcn ui component:
-
-```ts
-//...
-export * from './lib/components/ui/button';
-```
-
-7. Apply global.css
-
-If you want to use shadcn components in content-ui ShadowDOM, you need to import ui package's global.css in the content-ui `tailwind-input.css`
+Edit [`global.css`](./global.css). Design tokens go in a `@theme` block, which generates
+matching utilities automatically:
 
 ```css
-@import '@extension/ui/lib/global.css';
+@import 'tailwindcss';
+@source './lib/**/*.tsx';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+  --color-brand: oklch(0.62 0.19 259);
+  --radius-card: 0.75rem;
+}
 ```
 
-If you want to use shadcn components in other pages, you need to import ui package's global.css in the `src/index.css`
+That `--color-brand` token gives you `bg-brand`, `text-brand`, `border-brand`, and so on.
+This replaces v3's `theme.extend` in a JS config.
 
-```css
-@import '@extension/ui/lib/global.css';
+## Type declarations
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
+This package's `types` field points at `dist/index.d.ts`, not `index.ts`. That matters:
+the source uses `@/` path aliases that only resolve against this package's own tsconfig,
+so a consumer type-checking against raw source fails. The `ready` script (`tsc -b &&
+tsc-alias`) emits declarations with those aliases already resolved.
+
+If you add files here, run `pnpm -F @extension/ui ready` before type-checking a page that
+imports them.
+
+## Adding shadcn/ui
+
+[shadcn/ui](https://ui.shadcn.com/docs/installation/manual) supports Tailwind v4. Its CLI
+writes v4-style output when it detects a v4 project.
+
+1. **Create `components.json` in `packages/ui`:**
+
+   ```json
+   {
+     "$schema": "https://ui.shadcn.com/schema.json",
+     "style": "new-york",
+     "rsc": false,
+     "tsx": true,
+     "tailwind": {
+       "config": "",
+       "css": "global.css",
+       "baseColor": "zinc",
+       "cssVariables": true,
+       "prefix": ""
+     },
+     "aliases": {
+       "components": "@/lib/components",
+       "utils": "@/lib/utils",
+       "ui": "@/lib/components/ui",
+       "lib": "@/lib",
+       "hooks": "@/lib/hooks"
+     },
+     "iconLibrary": "lucide"
+   }
+   ```
+
+   `tailwind.config` is deliberately an **empty string** — that is how shadcn recognises a
+   v4 project. Pointing it at a file makes the CLI emit v3 output.
+
+2. **Install dependencies:**
+
+   ```shell
+   pnpm add class-variance-authority tailwind-merge lucide-react tw-animate-css -F ui
+   ```
+
+   `tw-animate-css` replaces the v3 `tailwindcss-animate` plugin, which does not work with
+   v4.
+
+3. **Add theme tokens to `global.css`.** In v4 these are plain CSS — no JS config, and
+   colors can use `oklch` directly:
+
+   ```css
+   @import 'tailwindcss';
+   @import 'tw-animate-css';
+   @source './lib/**/*.tsx';
+
+   @custom-variant dark (&:is(.dark *));
+
+   :host,
+   :root {
+     --radius: 0.625rem;
+     --background: oklch(1 0 0);
+     --foreground: oklch(0.141 0.005 285.823);
+     --primary: oklch(0.21 0.006 285.885);
+     --primary-foreground: oklch(0.985 0 0);
+     --border: oklch(0.92 0.004 286.32);
+     --ring: oklch(0.705 0.015 286.067);
+     /* …the rest of the shadcn tokens */
+   }
+
+   .dark {
+     --background: oklch(0.141 0.005 285.823);
+     --foreground: oklch(0.985 0 0);
+     /* …dark overrides */
+   }
+
+   @theme inline {
+     --color-background: var(--background);
+     --color-foreground: var(--foreground);
+     --color-primary: var(--primary);
+     --color-primary-foreground: var(--primary-foreground);
+     --color-border: var(--border);
+     --color-ring: var(--ring);
+     --radius-sm: calc(var(--radius) - 4px);
+     --radius-md: calc(var(--radius) - 2px);
+     --radius-lg: var(--radius);
+   }
+
+   @layer base {
+     * {
+       @apply border-border;
+     }
+     body {
+       @apply bg-background text-foreground antialiased;
+     }
+   }
+   ```
+
+   The `:host` selector alongside `:root` matters — content scripts render inside a shadow
+   DOM, where `:root` does not reach.
+
+4. **Add a component:**
+
+   ```shell
+   pnpm dlx shadcn@latest add button -c ./packages/ui
+   ```
+
+5. **Export it** from `packages/ui/index.ts`:
+
+   ```ts
+   export * from './lib/components/ui/button';
+   ```
+
+6. **Use it from a page.** Any page already importing `@extension/ui/global.css` picks up
+   the tokens and utilities with no further setup — including content scripts, which
+   inject the compiled CSS into their shadow root via `?inline`.

@@ -1,6 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+/* Tailwind v4 discovers utilities by scanning source files. The shared UI
+   package lives outside each page, so it is registered explicitly here and
+   travels with every stylesheet that imports this file. */
+@source './lib/**/*.tsx';
 
 body {
   margin: 0;

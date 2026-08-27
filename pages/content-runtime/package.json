@@ -1,6 +1,6 @@
 {
   "name": "@extension/content-runtime-script",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "chrome extension - content runtime script",
   "type": "module",
   "private": true,
@@ -24,9 +24,10 @@
     "@extension/ui": "workspace:*"
   },
   "devDependencies": {
+    "@extension/hmr": "workspace:*",
+    "@extension/shared": "workspace:*",
     "@extension/tsconfig": "workspace:*",
     "@extension/vite-config": "workspace:*",
-    "@extension/hmr": "workspace:*",
-    "@extension/shared": "workspace:*"
+    "@tailwindcss/vite": "^4.3.3"
   }
 }

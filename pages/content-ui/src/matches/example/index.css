@@ -1,1 +1,4 @@
 @import '@extension/ui/global.css';
+
+/* Utilities used by this content script's own components. */
+@source '../../**/*.tsx';
